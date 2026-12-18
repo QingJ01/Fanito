@@ -356,7 +356,7 @@ private struct SettingsButtonLabel: View {
                     shape.fill(Color(nsColor: enabled ? bg : theme.disabledSurface))
                     HStack(spacing: 4) {
                         if let symbol = flat.symbol {
-                            Image(systemName: symbol).font(.system(size: flat.compact ? 11 : 13, weight: .semibold))
+                            Image(systemName: symbol).font(.system(size: flat.compact ? 11 : 12, weight: flat.compact ? .semibold : .medium))
                         }
                         if !title.isEmpty { Text(verbatim: title).font(Font(font)).lineLimit(1) }
                     }

@@ -2926,35 +2926,6 @@
         }
       }
     },
-    "Every spin, just right.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every spin, just right."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "どの回転も、ちょうどいい。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Каждый оборот — в самый раз."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "让每一转，都恰到好处。"
-          }
-        }
-      }
-    },
     "Export logs": {
       "extractionState": "manual",
       "localizations": {
@@ -9436,31 +9407,31 @@
         }
       }
     },
-    "Version %@ (%@) · macOS %@": {
+    "Version %@ (%@)": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version %@ (%@) · macOS %@"
+            "value": "Version %@ (%@)"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "バージョン %@ (%@) · macOS %@"
+            "value": "バージョン %@ (%@)"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Версия %@ (%@) · macOS %@"
+            "value": "Версия %@ (%@)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "版本 %@ (%@) · macOS %@"
+            "value": "版本 %@ (%@)"
           }
         }
       }
@@ -9983,6 +9954,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "秒"
+          }
+        }
+      }
+    },
+    "Your Mac’s fans, on your terms.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Mac’s fans, on your terms."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac のファンを、思いのままに。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вентиляторы Mac — по вашим правилам."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 的风扇，听你的。"
           }
         }
       }
