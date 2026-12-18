@@ -68,8 +68,9 @@ xcodebuild test -project Fanito.xcodeproj -scheme Fanito -destination 'platform=
 
 - 完整发布说明以 `docs/RELEASING.md` 为准；任何发布方式都不得手工修改生成的 `appcast.xml`，不得删除或移动已经发布的版本标签。
 - **重要（覆盖全局 `mac-release` 技能）**：Fanito 已全面迁移到局域网 Mac mini 的 GitHub Self-hosted Runner 自动发版（`.github/workflows/release.yml` → `Seaony/mac-release-hub`）。**绝对不要在主力机本地运行 `~/.agents/skills/mac-release/scripts/mac-release` 或手工执行构建、签名、公证**；Fanito 专属差异配置仍在 `scripts/release-config.sh`。
+- 更新说明（GitHub Release 页面和应用内更新窗口显示的那段）一律中英双语，不写纯中文。每次发版都要写 `docs/release-notes/v<版本号>.md`：先在 `### 中文` 下列中文条目，再在 `### English` 下逐条写对应的英文，两边条目一一对应。没有这个文件时，发版脚本会把提交信息原样列成更新说明，而提交信息是纯中文，所以这个文件不能省。
 - 用户要求“发版 / 发布新版本”时，AI 必须按以下闭环执行：
-  1. 先按 `LESSONS.md` 开头的办法，把上一个标签以来的提交扫一遍，补记漏掉的返工。再确认所有待发源码已合并到 `master`、工作区干净，并已推送到 `origin/master`（若用户未指定版本号，先用 `gh release list --limit 1` 查上一版后确定新版本号；如有手写更新说明先提交 `docs/release-notes/v<版本号>.md`）。
+  1. 先按 `LESSONS.md` 开头的办法，把上一个标签以来的提交扫一遍，补记漏掉的返工。再确认所有待发源码已合并到 `master`、工作区干净，并已推送到 `origin/master`（若用户未指定版本号，先用 `gh release list --limit 1` 查上一版后确定新版本号；按上一条写好中英双语的 `docs/release-notes/v<版本号>.md` 并先提交）。
   2. **常规正式发版**：打注释标签并推送，自动触发 Mac mini Runner：
      ```bash
      git tag -a v<MAJOR.MINOR.PATCH> -m "Fanito <MAJOR.MINOR.PATCH>"
