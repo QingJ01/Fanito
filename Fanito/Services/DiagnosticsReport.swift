@@ -18,8 +18,9 @@ enum DiagnosticsReport {
         let snapshot = monitor.snapshot
         let notifications = await notificationStatus()
         let basics = basicsSection(snapshot: snapshot, notifications: notifications)
-        // 面板关着时不采电源读数，这里另建读取器只读一次，不动采样器里网速、磁盘的基线
-        let readings = readingsSection(snapshot: snapshot, live: PeripheralReader().samplePower())
+        // 面板关着时不采电源读数，这里另建读取器只读一次，不动采样器里网速、磁盘的基线；读硬件放到后台
+        let live = await Task.detached { PeripheralReader().samplePower() }.value
+        let readings = readingsSection(snapshot: snapshot, live: live)
         let control = controlSection(fanController)
         let preferences = preferencesSection(presets: fanController.presets)
         return await Task.detached {
