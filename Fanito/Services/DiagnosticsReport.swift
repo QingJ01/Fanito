@@ -322,7 +322,7 @@ enum DiagnosticsReport {
         let reader = SMCSensorReader()
         let enumeration = reader.enumerateKeys(
             readValue: SensorFixture.permitsRawValue,
-            include: { $0.hasPrefix("T") || $0.hasPrefix("F") || $0 == "PSTR" || $0 == "#KEY" }
+            include: { $0.hasPrefix("T") || $0.hasPrefix("F") || ["PSTR", "PDTR", "SBAP", "#KEY"].contains($0) }
         )
         if let result = enumeration {
             let allowed = formatKeys(result.keys)

@@ -301,6 +301,12 @@ nonisolated enum SensorLimits {
         guard let value, value.isFinite, systemWatts.contains(value) else { return nil }
         return value
     }
+
+    /// 适配器和电池功率可以是 0，电池还分正负
+    static func plausiblePowerFlow(_ value: Double?) -> Double? {
+        guard let value, value.isFinite, abs(value) <= systemWatts.upperBound else { return nil }
+        return value
+    }
 }
 
 extension SystemSampler {

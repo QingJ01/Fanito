@@ -10,7 +10,6 @@ nonisolated final class PeripheralReader {
     private var frequencyReader: CPUFrequencyReader?
     private var frequencyUnavailable = false
     private let smcReader = SMCSensorReader()
-    private static let systemPowerKey: UInt32 = 0x5053_5452
     private struct CPUTicks {
         var user: UInt64
         var system: UInt64
@@ -386,31 +385,29 @@ nonisolated final class PeripheralReader {
     }
 
     private func samplePower() -> PowerUsage {
-        let telemetry = sampleBatteryTelemetry()
-        guard probes == nil else { return telemetry }
+        var power = sampleBatteryTelemetry()
+        // 功率优先读 SMC，每秒更新。电池服务平时 60 秒才刷新，拔电那次还会报过渡期的错值
+        // （实测电池 +8.8 W、整机 -8.8 W），一直挂到下次刷新。SMC 键读不到再用电池服务的。
+        let telemetryLoad = SensorLimits.plausibleSystemWatts(power.systemLoadWatts)
+        let smcLoad = SensorLimits.plausibleSystemWatts(smcWatts("PSTR", floatOnly: false))
+        power.systemLoadWatts = smcLoad ?? telemetryLoad
+        power.systemLoadSource = smcLoad != nil ? "SMC PSTR" : telemetryLoad != nil ? "battery telemetry" : nil
+        if let adapter = SensorLimits.plausiblePowerFlow(smcWatts("PDTR")) { power.adapterInputWatts = adapter }
+        // SBAP 是电池放出的功率，取反后充电为正；台式机没有电池服务，不读
+        if power.voltageVolts != nil {
+            power.smcBatteryWatts = SensorLimits.plausiblePowerFlow(smcWatts("SBAP")).map { -$0 }
+        }
+        guard probes == nil else { return power }
         let snapshot = IOPSCopyPowerSourcesInfo().takeRetainedValue()
         let sources = IOPSCopyPowerSourcesList(snapshot).takeRetainedValue() as Array
         let descriptions = sources.compactMap {
             IOPSGetPowerSourceDescription(snapshot, $0)?.takeUnretainedValue() as? [String: Any]
         }
-        let battery = SystemSampler.internalBattery(in: descriptions)
-        // 笔记本优先用电池遥测的整机负载；台式机等没有时读 SMC 的 PSTR
-        let telemetryLoad = SensorLimits.plausibleSystemWatts(telemetry.systemLoadWatts)
-        let systemLoad = telemetryLoad
-            ?? SensorLimits.plausibleSystemWatts(smcReader.value(forKeyCode: Self.systemPowerKey))
-        let systemLoadSource = systemLoad == nil ? nil : (telemetryLoad != nil ? "battery telemetry" : "SMC PSTR")
-
-        var power = PowerUsage(
-            // 没有内置电池的 Mac 一直接着电
-            isExternalPowerConnected: battery == nil ? true : telemetry.isExternalPowerConnected,
-            cycleCount: telemetry.cycleCount,
-            voltageVolts: telemetry.voltageVolts,
-            currentAmps: telemetry.currentAmps,
-            systemLoadWatts: systemLoad,
-            systemLoadSource: systemLoadSource,
-            adapterInputWatts: telemetry.adapterInputWatts
-        )
-        guard let battery else { return power }
+        // 没有内置电池的 Mac 一直接着电
+        guard let battery = SystemSampler.internalBattery(in: descriptions) else {
+            power.isExternalPowerConnected = true
+            return power
+        }
 
         let current = battery[kIOPSCurrentCapacityKey] as? Double
         let maximum = battery[kIOPSMaxCapacityKey] as? Double
@@ -422,6 +419,15 @@ nonisolated final class PeripheralReader {
         power.isCharging = charging
         power.timeRemainingMinutes = minutes.flatMap { $0 >= 0 ? $0 : nil }
         return power
+    }
+
+    /// 新加的功率键只认 4 字节浮点，别的机型同名键类型不同时按读不到处理；PSTR 在台式机上类型不一，沿用宽松读法。
+    private func smcWatts(_ key: String, floatOnly: Bool = true) -> Double? {
+        if let probes { return probes.readKey?(key).1 }
+        guard let code = SMCSensorReader.fourCharacterCode(key) else { return nil }
+        return smcReader.reading(forKeyCode: code) { type, length in
+            !floatOnly || (SensorTables.normalizedType(type) == "flt" && length == 4)
+        }.value
     }
 
     private func resetBatteryServices() {

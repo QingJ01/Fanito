@@ -265,6 +265,32 @@ final class PerformanceOptimizationTests: XCTestCase {
         XCTAssertEqual(attempts.withLock { $0 }, 2)
     }
 
+    func testSMCPowerReplacesStaleBatteryTelemetryAndFallsBackWhenMissing() async throws {
+        // 拔电那一刻电池服务报的过渡值（实测）：电池 +8.8 W 像在充电、整机 -8.8 W，要等 60 秒才刷新
+        let telemetry = OSAllocatedUnfairLock(initialState: PowerUsage(
+            voltageVolts: 11, currentAmps: 0.8, systemLoadWatts: -8.8, adapterInputWatts: 0))
+        let smc = OSAllocatedUnfairLock<[String: Double]>(initialState: ["PSTR": 25.2, "PDTR": 0, "SBAP": 25.2])
+        let sampler = SystemSampler(probes: .init(
+            matchBatteryService: { 1 },
+            readBatteryTelemetry: { _ in telemetry.withLock { $0 } },
+            readKey: { key in smc.withLock { $0[key] }.map { (.present, $0) } ?? (.absent, nil) }
+        ))
+        let unplugged = await sampler.sample(forceSlowMetrics: true)
+        XCTAssertEqual(unplugged.power.systemLoadWatts, 25.2)
+        XCTAssertEqual(unplugged.power.adapterInputWatts, 0)
+        XCTAssertEqual(unplugged.power.batteryWatts, -25.2)
+
+        // 没有这几个 SMC 键的机型照旧用电池服务
+        smc.withLock { $0 = [:] }
+        telemetry.withLock {
+            $0 = PowerUsage(voltageVolts: 12, currentAmps: 2.5, systemLoadWatts: 18, adapterInputWatts: 48)
+        }
+        let fallback = await sampler.sample(forceSlowMetrics: true)
+        XCTAssertEqual(fallback.power.systemLoadWatts, 18)
+        XCTAssertEqual(fallback.power.adapterInputWatts, 48)
+        XCTAssertEqual(fallback.power.batteryWatts, 30)
+    }
+
     func testControlOnlySampleDoesNotAdvanceNetworkOrGPUAndWakeRefreshesStorage() async {
         let time = OSAllocatedUnfairLock(initialState: 0.0)
         let reads = OSAllocatedUnfairLock(initialState: 0)

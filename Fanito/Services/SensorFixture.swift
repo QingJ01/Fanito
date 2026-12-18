@@ -84,6 +84,7 @@ struct SensorFixture: Codable {
         switch name {
         case "#KEY": return format == "ui32"
         case "PSTR": return ["flt", "ui8", "ui16", "ui32", "ioft", "sp78"].contains(format)
+        case "PDTR", "SBAP": return format == "flt"
         case let key where key.hasPrefix("T"): return format == "flt" || format == "sp78"
         default:
             return [1, 2, 4].contains { SensorTables.current.acceptsFan(key: name, type: type, length: $0) }

@@ -261,11 +261,13 @@ nonisolated struct PowerUsage: Sendable {
     var batteryHealthPercent: Double?
     var voltageVolts: Double?
     var currentAmps: Double?
-    /// 整机负载（电池遥测的 SystemLoad）
+    /// SMC 的实时电池功率（SBAP 取反），正数是在充电；读不到时为 nil
+    var smcBatteryWatts: Double?
+    /// 整机负载（SMC 的 PSTR，读不到时用电池遥测的 SystemLoad）
     var systemLoadWatts: Double?
-    /// 整机负载的来源："battery telemetry" 或 "SMC PSTR"；读不到为 nil
+    /// 整机负载的来源："SMC PSTR" 或 "battery telemetry"；读不到为 nil
     var systemLoadSource: String?
-    /// 从电源适配器进来的功率（电池遥测的 SystemPowerIn），没插电时是 0
+    /// 从电源适配器进来的功率（SMC 的 PDTR，读不到时用电池遥测的 SystemPowerIn），没插电时是 0
     var adapterInputWatts: Double?
     var cpuTemperatureCelsius: Double?
     var gpuTemperatureCelsius: Double?
@@ -336,8 +338,9 @@ nonisolated struct PowerUsage: Sendable {
         self.memoryPowerWatts = memoryPowerWatts
     }
 
-    /// 电池功率：电压 × 瞬时电流，正数是在充电，负数是电池在供电
+    /// 电池功率：优先用 SMC 实时值，否则电压 × 瞬时电流；正数是在充电，负数是电池在供电
     var batteryWatts: Double? {
+        if let smcBatteryWatts { return smcBatteryWatts }
         guard let voltageVolts, let currentAmps else { return nil }
         return voltageVolts * currentAmps
     }
