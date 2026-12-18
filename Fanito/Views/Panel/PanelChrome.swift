@@ -34,7 +34,7 @@ final class PanelHeader: NSView {
         let available = updates.availableVersion
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         version.title = available.map { FanitoLocalization.format("New version %@", $0) } ?? "v\(current)"
-        version.contentTintColor = available == nil ? FanitoPalette.foregroundSecondary : .controlAccentColor
+        version.contentTintColor = available == nil ? FanitoPalette.foregroundSecondary : FanitoPalette.foreground
         version.isEnabled = updates.canCheckForUpdates
         version.toolTip = FanitoLocalization.string(available == nil ? "Check for updates" : "Install the new version")
         version.setAccessibilityLabel(version.title)
