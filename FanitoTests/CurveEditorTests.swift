@@ -309,6 +309,19 @@ final class CurveEditorTests: XCTestCase {
         XCTAssertEqual(controller.curve(for: .fallback), original)
     }
 
+    /// 切到风扇页时窗口边长高边重画，这时画布已经要有真实的点，不然先画一条 100% 平线再掉下来。
+    func testCurveHasItsPointsWhileTheWindowGrowsForTheFanPage() throws {
+        let points = try XCTUnwrap(page.fanController.curve(for: .fallback)?.points)
+        let fresh = FanSettings(monitor: page.monitor, fanController: page.fanController, updates: page.updates)
+        var drawn: [CGPoint] = []
+        fresh.heightDidChange = { [unowned self, unowned fresh] _, _ in
+            let canvas = descendants(FanCurveCanvas.self, in: fresh).first
+            drawn = points.compactMap { canvas?.location(of: $0.id) }
+        }
+        fresh.refresh()
+        XCTAssertEqual(drawn.count, points.count)
+    }
+
     /// 这一步因为转速范围读不全没写进硬件：「现在」显示硬件确认过的转速，不把没下发的目标当成实际值。
     func testLiveReadingShowsConfirmedOutputWhenAWriteIsSkipped() async throws {
         var now = ProcessInfo.processInfo.systemUptime

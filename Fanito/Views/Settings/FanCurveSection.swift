@@ -107,6 +107,8 @@ final class FanCurveSection: NSObject {
         editor.temperature.onCancel = { [weak self] in self?.closeEditor() }
         editor.speed.onCancel = { [weak self] in self?.closeEditor() }
         editor.onPointerExit = { [weak self] in self?.placeEditor() }
+        // 放进窗口前先带上真实的点：切页时窗口边长高边重画，空画布会先画一条 100% 平线
+        refresh()
     }
 
     func updateSources(_ sources: [(FanCurveSensor, String)]) {
