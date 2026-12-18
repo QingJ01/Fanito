@@ -1,25 +1,12 @@
 import AppKit
 
 final class AboutSettings: SettingsPage {
-    // 导出状态放在页面之外：切走设置页会销毁实例，导出完成时不能再碰旧页面（刷新会通过高度回调改动设置窗口）
-    private static var exportError: String?
-    private static var isExporting = false
-    private static weak var visiblePage: AboutSettings?
-    private var exportError: String? { Self.exportError }
-    private var isExporting: Bool { Self.isExporting }
-
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
     }
 
     private var build: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
-    }
-
-    override func didShow() { Self.visiblePage = self }
-
-    override func didHide() {
-        if Self.visiblePage === self { Self.visiblePage = nil }
     }
 
     override func refresh() {
@@ -81,12 +68,14 @@ final class AboutSettings: SettingsPage {
             FanitoLocalization.string("Check for updates"), symbol: "arrow.triangle.2.circlepath"
         ) { [weak self] in self?.updates.checkForUpdates() }
         check.isEnabled = updates.canCheckForUpdates
-        let export = FanitoFlatButton(
-            FanitoLocalization.string("Export logs"), symbol: "square.and.arrow.up"
-        ) { [weak self] in self?.exportDiagnostics() }
-        export.isEnabled = !isExporting
+        let feedback = FanitoFlatButton(
+            FanitoLocalization.string("Report a problem"), symbol: "heart.fill", symbolColor: .systemRed
+        ) { [weak self] in
+            guard let self, let window else { return }
+            FeedbackSheet.present(on: window, monitor: monitor, fanController: fanController)
+        }
         let buttons = NSView()
-        for button in [check, export] {
+        for button in [check, feedback] {
             button.setFrameOrigin(NSPoint(x: buttons.frame.width + (buttons.subviews.isEmpty ? 0 : 8), y: 0))
             buttons.addSubview(button)
             buttons.setFrameSize(NSSize(width: button.frame.maxX, height: button.frame.height))
@@ -100,10 +89,8 @@ final class AboutSettings: SettingsPage {
             (versionRow, 10),
             (buttons, 24)
         ]
-        if let message = exportError ?? updates.configurationError.map({ FanitoLocalization.string($0) }) {
-            let label = SettingsLabel(
-                message, size: 12, color: exportError == nil ? secondary : FanitoSettingsTheme.error, width: 600
-            )
+        if let message = updates.configurationError.map({ FanitoLocalization.string($0) }) {
+            let label = SettingsLabel(message, size: 12, color: secondary, width: 600)
             label.alignment = .center
             rows.append((label, 12))
         }
@@ -116,28 +103,5 @@ final class AboutSettings: SettingsPage {
             content.addSubview(row)
         }
         setSections([content])
-    }
-
-    private func exportDiagnostics() {
-        guard !isExporting else { return }
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = FanitoLocalization.string("Fanito Logs.txt")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-
-        // 读传感器和 log show 在后台跑，导出期间按钮禁用
-        Self.isExporting = true
-        refresh()
-        let (monitor, fanController) = (monitor, fanController)
-        Task {
-            let report = await DiagnosticsReport.generate(monitor: monitor, fanController: fanController)
-            do {
-                try report.write(to: url, atomically: true, encoding: .utf8)
-                Self.exportError = nil
-            } catch {
-                Self.exportError = error.localizedDescription
-            }
-            Self.isExporting = false
-            Self.visiblePage?.refresh()
-        }
     }
 }

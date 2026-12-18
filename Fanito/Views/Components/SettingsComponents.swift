@@ -243,6 +243,10 @@ class SettingsButton: FanitoButton {
     struct FlatStyle {
         let prominent, compact, destructive: Bool
         let symbol: String?
+        /// 图标放在文字右边（跳转类按钮）
+        var symbolTrailing = false
+        /// 图标单独着色，nil 时跟文字同色
+        var symbolColor: NSColor?
     }
 
     var onPress: (() -> Void)?
@@ -312,8 +316,9 @@ class SettingsButton: FanitoButton {
 
 final class FanitoFlatButton: SettingsButton {
     init(_ title: String, prominent: Bool = false, compact: Bool = false, destructive: Bool = false,
-         symbol: String? = nil, action: @escaping () -> Void) {
-        let style = FlatStyle(prominent: prominent, compact: compact, destructive: destructive, symbol: symbol)
+         symbol: String? = nil, symbolTrailing: Bool = false, symbolColor: NSColor? = nil, action: @escaping () -> Void) {
+        let style = FlatStyle(prominent: prominent, compact: compact, destructive: destructive, symbol: symbol,
+                              symbolTrailing: symbolTrailing, symbolColor: symbolColor)
         let font = NSFont.fanito(ofSize: compact ? 11 : 13, weight: prominent ? .semibold : .medium)
         let width = ceil((title as NSString).size(withAttributes: [.font: font]).width) + 28 + (symbol == nil ? 0 : 21)
         super.init(title, font: font, size: compact ? NSSize(width: 22, height: 22) : NSSize(width: width, height: 28),
@@ -355,11 +360,14 @@ private struct SettingsButtonLabel: View {
                     let bg = flat.prominent ? theme.controlProminent : theme.controlFill
                     let ink = flat.destructive ? theme.error : theme.primaryText
                     shape.fill(Color(nsColor: enabled ? bg : theme.disabledSurface))
+                    let icon = flat.symbol.map {
+                        Image(systemName: $0).font(.system(size: flat.compact ? 11 : 12, weight: flat.compact ? .semibold : .medium))
+                            .foregroundStyle(Color(nsColor: enabled ? flat.symbolColor ?? ink : theme.disabledText))
+                    }
                     HStack(spacing: 4) {
-                        if let symbol = flat.symbol {
-                            Image(systemName: symbol).font(.system(size: flat.compact ? 11 : 12, weight: flat.compact ? .semibold : .medium))
-                        }
+                        if !flat.symbolTrailing, let icon { icon }
                         if !title.isEmpty { Text(verbatim: title).font(Font(font)).lineLimit(1) }
+                        if flat.symbolTrailing, let icon { icon }
                     }
                     .foregroundStyle(Color(nsColor: enabled ? ink : theme.disabledText))
                 }

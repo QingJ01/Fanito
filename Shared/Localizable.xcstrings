@@ -632,6 +632,35 @@
         }
       }
     },
+    "A problem you ran into, or something you wish it could do. If something broke, tell me what you were doing at the time.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A problem you ran into, or something you wish it could do. If something broke, tell me what you were doing at the time."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "困ったことや、できるようになってほしいこと。不具合なら、そのとき何をしていたかを教えてください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проблема, с которой вы столкнулись, или то, что хотелось бы видеть. Если что-то сломалось, расскажите, что вы в тот момент делали."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遇到的问题，或者希望它做到的事。如果是故障，说说当时在做什么。"
+          }
+        }
+      }
+    },
     "About": {
       "extractionState": "manual",
       "localizations": {
@@ -922,6 +951,35 @@
         }
       }
     },
+    "Almost there": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost there"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと少しです"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почти готово"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "就差一步"
+          }
+        }
+      }
+    },
     "Another user's Fanito is controlling the fans.": {
       "extractionState": "manual",
       "localizations": {
@@ -1064,6 +1122,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "眼下最占 CPU 的应用，百分比是占整机 CPU 的比例。"
+          }
+        }
+      }
+    },
+    "Attach diagnostic log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach diagnostic log"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診断ログを添付"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложить журнал диагностики"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附上诊断日志"
           }
         }
       }
@@ -1940,6 +2027,35 @@
         }
       }
     },
+    "Continue on GitHub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue on GitHub"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub で送信"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить на GitHub"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去 GitHub 提交"
+          }
+        }
+      }
+    },
     "Control point %d": {
       "extractionState": "manual",
       "localizations": {
@@ -2168,6 +2284,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法安装风扇控制服务："
+          }
+        }
+      }
+    },
+    "Couldn’t save the log to your Desktop: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the log to your Desktop: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログをデスクトップに保存できませんでした：%@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить журнал на рабочий стол: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日志没能存到桌面：%@"
           }
         }
       }
@@ -2520,6 +2665,35 @@
         }
       }
     },
+    "Device and runtime data only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device and runtime data only"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスと動作データのみ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только технические данные"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅含设备与运行数据"
+          }
+        }
+      }
+    },
     "Disk activity": {
       "extractionState": "manual",
       "localizations": {
@@ -2632,6 +2806,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
           }
         }
       }
@@ -2781,6 +2984,35 @@
         }
       }
     },
+    "Drag “%@” from your Desktop here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag “%@” from your Desktop here"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デスクトップの「%@」をここにドラッグしてください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите сюда «%@» с рабочего стола"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把桌面上的「%@」拖到这里"
+          }
+        }
+      }
+    },
     "Draggable temperature curve": {
       "extractionState": "manual",
       "localizations": {
@@ -2922,35 +3154,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "请输入名称"
-          }
-        }
-      }
-    },
-    "Export logs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export logs"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ログを書き出す"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Экспортировать журнал"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导出日志"
           }
         }
       }
@@ -3450,6 +3653,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fanito 没能自动重试：%@"
+          }
+        }
+      }
+    },
+    "Fanito is maintained by just me. There’s no test team and no roomful of Macs. Almost every fix and every improvement has started with feedback like this.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fanito is maintained by just me. There’s no test team and no roomful of Macs. Almost every fix and every improvement has started with feedback like this."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fanito は私ひとりで開発しています。テストチームも、たくさんの Mac もありません。これまでの修正や改善は、ほとんどがこうしたフィードバックから始まりました。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fanito я поддерживаю один: нет ни команды тестировщиков, ни комнаты, полной Mac. Почти каждое исправление и улучшение начиналось с такого отзыва."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fanito 由我一个人维护，没有测试团队，也没有一屋子的 Mac。它的每一次修复、每一点改进，几乎都是从一条这样的反馈开始的。"
           }
         }
       }
@@ -5972,6 +6204,35 @@
         }
       }
     },
+    "Paste your message here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste your message here"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーした内容をここに貼り付けてください"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте сюда скопированный текст"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把复制好的内容粘贴到这里"
+          }
+        }
+      }
+    },
     "Peak": {
       "extractionState": "manual",
       "localizations": {
@@ -6786,6 +7047,35 @@
         }
       }
     },
+    "Report a problem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題を報告"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщить о проблеме"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反馈问题"
+          }
+        }
+      }
+    },
     "Reset to Default": {
       "extractionState": "manual",
       "localizations": {
@@ -7018,6 +7308,35 @@
         }
       }
     },
+    "Saved to your Desktop — you can also drag it from here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to your Desktop — you can also drag it from here"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デスクトップに保存しました。ここから直接ドラッグすることもできます"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранён на рабочем столе — можно перетащить прямо отсюда"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已存到桌面，也可以直接从这里拖走"
+          }
+        }
+      }
+    },
     "Select All": {
       "extractionState": "manual",
       "localizations": {
@@ -7163,6 +7482,35 @@
         }
       }
     },
+    "Show in Finder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder に表示"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать в Finder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示"
+          }
+        }
+      }
+    },
     "Show less": {
       "extractionState": "manual",
       "localizations": {
@@ -7246,6 +7594,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "较慢风扇的转速"
+          }
+        }
+      }
+    },
+    "So, truly, thank you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So, truly, thank you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本当にありがとうございます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Так что — правда, спасибо."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所以，真的谢谢你。"
           }
         }
       }
@@ -7507,6 +7884,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "强冷"
+          }
+        }
+      }
+    },
+    "Submitted publicly as a GitHub issue; your version and Mac model are added automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitted publicly as a GitHub issue; your version and Mac model are added automatically."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub の Issue として公開で送信され、バージョンと機種は自動で添えられます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправляется публично как issue на GitHub; версия и модель Mac добавятся автоматически."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会在 GitHub Issue 公开提交，版本和机型会自动附上。"
           }
         }
       }
@@ -8477,6 +8883,35 @@
       },
       "generatesSymbol": false
     },
+    "The log will be saved to your Desktop — drag it into the GitHub issue to upload it. Issues are public; your version and Mac model are added automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The log will be saved to your Desktop — drag it into the GitHub issue to upload it. Issues are public; your version and Mac model are added automatically."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログはデスクトップに保存されます。GitHub の Issue にドラッグしてアップロードしてください。Issue は公開され、バージョンと機種は自動で添えられます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Журнал сохранится на рабочем столе — перетащите его в issue на GitHub, чтобы загрузить. Issue видны всем; версия и модель Mac добавятся автоматически."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日志会存到桌面，需要你把它拖进 GitHub Issue 上传。Issue 公开可见，版本和机型会自动附上。"
+          }
+        }
+      }
+    },
     "The preset and its curve will be removed.": {
       "extractionState": "manual",
       "localizations": {
@@ -8735,6 +9170,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "这台 Mac 不提供手动风扇控制（%@）"
+          }
+        }
+      }
+    },
+    "This one is you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This one is you"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これがあなたの星"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта звезда — вы"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一颗是你"
           }
         }
       }
@@ -9552,6 +10016,35 @@
         }
       }
     },
+    "What’s on your mind?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What’s on your mind?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伝えたいこと"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что вы хотите рассказать?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想说点什么"
+          }
+        }
+      }
+    },
     "When Fanito launches": {
       "extractionState": "manual",
       "localizations": {
@@ -9722,6 +10215,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "服务就绪后会自动按你选的模式开始。"
+          }
+        }
+      }
+    },
+    "Your message is already filled in on the GitHub page — just submit it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your message is already filled in on the GitHub page — just submit it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub のページにはもう内容が入力されています。あとは送信するだけです。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш текст уже вставлен на странице GitHub — осталось отправить."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器里已经填好了你写的内容，点提交就行。"
+          }
+        }
+      }
+    },
+    "Your message is already filled in on the GitHub page. Drag the log below into the issue box, then submit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your message is already filled in on the GitHub page. Drag the log below into the issue box, then submit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub のページにはもう内容が入力されています。下のログを Issue の入力欄にドラッグしてから送信してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш текст уже вставлен на странице GitHub. Перетащите журнал ниже в поле issue и отправьте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器里已经填好了你写的内容。\n把下面的日志拖进 Issue 的输入框，再点提交。"
+          }
+        }
+      }
+    },
+    "Your message was long, so it’s been copied. Paste it into the issue, drag the log below in too, then submit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your message was long, so it’s been copied. Paste it into the issue, drag the log below in too, then submit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容が長いのでコピーしておきました。Issue の本文に貼り付け、下のログもドラッグしてから送信してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст длинный, поэтому он скопирован. Вставьте его в issue, перетащите туда же журнал ниже и отправьте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容较长，已经复制好了，粘贴到 Issue 的正文里。\n再把下面的日志拖进去，然后点提交。"
+          }
+        }
+      }
+    },
+    "Your message was long, so it’s been copied. Paste it into the issue, then submit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your message was long, so it’s been copied. Paste it into the issue, then submit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容が長いのでコピーしておきました。Issue の本文に貼り付けてから送信してください。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст длинный, поэтому он скопирован. Вставьте его в issue и отправьте."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容较长，已经复制好了，粘贴到 Issue 的正文里再点提交。"
           }
         }
       }
@@ -9983,6 +10592,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac 的风扇，听你的。"
+          }
+        }
+      }
+    },
+    "🙇 Thank you so much for your feedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🙇 Thank you so much for your feedback"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🙇 フィードバックをありがとうございます"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🙇 Огромное спасибо за ваш отзыв"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🙇 非常感谢你的反馈"
           }
         }
       }
