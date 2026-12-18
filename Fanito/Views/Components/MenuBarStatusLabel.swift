@@ -405,22 +405,22 @@ private struct MenuBarLayout {
                                           attributes: [.font: unitFont, .foregroundColor: NSColor.black.opacity(0.76)])
             return (value: value, unit: unit)
         }
-        // 两行共用数字和单位列，数字预留两位，更长时再撑开。
-        let valueWidth = max(ceil(max(rows[0].value.size().width, rows[1].value.size().width)),
-                             ceil(("00" as NSString).size(withAttributes: [.font: font]).width))
-        let unitWidth = ceil(max(rows[0].unit.size().width, rows[1].unit.size().width,
-                                 ("MB/s" as NSString).size(withAttributes: [.font: unitFont]).width))
-        let right = size.width + 13 + valueWidth
+        // 两行各自左对齐，单位紧跟数字；按「00 MB/s」预留宽度，更长时再撑开。
+        let rowWidth = rows.map { ceil($0.value.size().width + 3 + $0.unit.size().width) }.max() ?? 0
+        let reserved = ceil(("00" as NSString).size(withAttributes: [.font: font]).width + 3
+                            + ("MB/s" as NSString).size(withAttributes: [.font: unitFont]).width)
+        let left = size.width + 13
         for (i, row) in rows.enumerated() {
             guard case let .transfer(direction) = item.parts[i].graphic else { continue }
             transfers.append((index, i, size.width, direction))
             let center = i == 0 ? 16.5 : 5.5
             runs.append(Run(graphic: nil, rect: .zero, string: row.value,
-                            origin: NSPoint(x: right - row.value.size().width, y: floor(center - row.value.size().height / 2))))
+                            origin: NSPoint(x: left, y: floor(center - row.value.size().height / 2))))
             runs.append(Run(graphic: nil, rect: .zero, string: row.unit,
-                            origin: NSPoint(x: right + 3, y: floor(center - row.unit.size().height / 2 - 0.5))))
+                            origin: NSPoint(x: left + row.value.size().width + 3,
+                                            y: floor(center - row.unit.size().height / 2 - 0.5))))
         }
-        size.width += 16 + valueWidth + unitWidth
+        size.width += 13 + max(rowWidth, reserved)
     }
 
     struct Placement {
