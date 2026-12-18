@@ -344,16 +344,26 @@ private struct MenuBarLayout {
         let font = NSFont.fanitoDigits(ofSize: 12, weight: .semibold)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]
         let unitFont = NSFont.fanitoDigits(ofSize: 11, weight: .medium)
+        func reading(_ text: String) -> NSAttributedString {
+            let string = NSMutableAttributedString(string: text, attributes: attributes)
+            if let separator = text.lastIndex(of: " ") {
+                string.addAttribute(.font, value: unitFont, range: NSRange(separator..., in: text))
+            }
+            return string
+        }
+        let rateMinimum = ceil(reading("00 KB/s").size().width)
         for (index, item) in items.enumerated() {
-            if index > 0 { size.width += 14 }
+            if index > 0 { size.width += 10 }
             let start = size.width
             if item.stacked {
                 appendStacked(item, index: index)
                 ranges.append(start..<size.width)
                 continue
             }
+            // 速率按每个读数两位数预留，余量补在整项末尾，读写之间不留空，更长的读数再撑开。
+            var slack: CGFloat = 0
             for (i, part) in item.parts.enumerated() {
-                if i > 0 { size.width += 7 }
+                if i > 0 { size.width += 6 }
                 let width: CGFloat
                 switch part.graphic {
                 case .fan: width = 16; fanIndex = index
@@ -363,23 +373,23 @@ private struct MenuBarLayout {
                     if direction == .download || direction == .upload {
                         transfers.append((index, i, size.width, direction))
                     }
-                case .symbol, .ring: width = 16
+                // 窄符号（如温度计）按字形占位，图标和数字的间距才一致。
+                case let .symbol(name): width = min(16, ceil(Self.symbolImage(name)?.size.width ?? 0))
+                case .ring: width = 16
                 case nil: width = 0
                 }
                 let rect = NSRect(x: size.width, y: inset, width: width, height: 16)
                 size.width += width
-                let string = NSMutableAttributedString(string: part.text, attributes: attributes)
-                if let separator = part.text.lastIndex(of: " ") {
-                    string.addAttribute(.font, value: unitFont, range: NSRange(separator..., in: part.text))
-                }
+                let string = reading(part.text)
                 let measured = string.size()
                 if width > 0 && string.length > 0 { size.width += 4 }
                 let origin = NSPoint(x: size.width, y: floor((size.height - measured.height) / 2))
-                // 为速率留出常见位数，KB/s 与 MB/s 切换时不挤动相邻图标。
-                let minimum: CGFloat = item.metric == .network || item.metric == .disk ? 58 : 0
-                size.width += max(ceil(measured.width), minimum)
+                let textWidth = ceil(measured.width)
+                size.width += textWidth
+                if item.metric == .network || item.metric == .disk { slack += rateMinimum - textWidth }
                 runs.append(Run(graphic: part.graphic, rect: rect, string: string, origin: origin))
             }
+            size.width += max(0, slack)
             ranges.append(start..<size.width)
         }
     }
@@ -395,11 +405,12 @@ private struct MenuBarLayout {
                                           attributes: [.font: unitFont, .foregroundColor: NSColor.black.opacity(0.76)])
             return (value: value, unit: unit)
         }
-        // 两行共用数字和单位列，预留常见位数，避免相邻指标左右跳动。
-        let valueWidth = ceil(max(rows[0].value.size().width, rows[1].value.size().width))
+        // 两行共用数字和单位列，数字预留两位，更长时再撑开。
+        let valueWidth = max(ceil(max(rows[0].value.size().width, rows[1].value.size().width)),
+                             ceil(("00" as NSString).size(withAttributes: [.font: font]).width))
         let unitWidth = ceil(max(rows[0].unit.size().width, rows[1].unit.size().width,
                                  ("MB/s" as NSString).size(withAttributes: [.font: unitFont]).width))
-        let right = size.width + 13 + max(valueWidth, ceil(("00" as NSString).size(withAttributes: [.font: font]).width))
+        let right = size.width + 13 + valueWidth
         for (i, row) in rows.enumerated() {
             guard case let .transfer(direction) = item.parts[i].graphic else { continue }
             transfers.append((index, i, size.width, direction))
@@ -409,7 +420,7 @@ private struct MenuBarLayout {
             runs.append(Run(graphic: nil, rect: .zero, string: row.unit,
                             origin: NSPoint(x: right + 3, y: floor(center - row.unit.size().height / 2 - 0.5))))
         }
-        size.width += 16 + max(valueWidth, ceil(("00.0" as NSString).size(withAttributes: [.font: font]).width)) + unitWidth
+        size.width += 16 + valueWidth + unitWidth
     }
 
     struct Placement {
@@ -442,9 +453,7 @@ private struct MenuBarLayout {
                 case let .transfer(direction):
                     NSImage(named: "Menu" + direction.rawValue)?.draw(in: rect)
                 case let .symbol(symbol):
-                    let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
-                    if let icon = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
-                        .withSymbolConfiguration(config) {
+                    if let icon = Self.symbolImage(symbol) {
                         let scale = min(rect.width / icon.size.width, rect.height / icon.size.height, 1)
                         let w = icon.size.width * scale, h = icon.size.height * scale
                         icon.draw(in: NSRect(x: rect.midX - w / 2, y: rect.midY - h / 2, width: w, height: h))
@@ -484,6 +493,11 @@ private struct MenuBarLayout {
         }
         image.isTemplate = true
         return image
+    }
+
+    private static func symbolImage(_ name: String) -> NSImage? {
+        NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 12, weight: .medium))
     }
 
     private static func drawGraph(_ values: [Double], in bounds: NSRect) {
