@@ -57,7 +57,8 @@ final class SettingsLabel: NSTextField {
             lineBreakMode = .byWordWrapping
             maximumNumberOfLines = 0
             preferredMaxLayoutWidth = width
-            frame.size = NSSize(width: width, height: ceil(fittingSize.height))
+            // 按框宽实际排字来量：fittingSize 把 width 整个当排字宽，没扣左右内边距，踩线的句子会少算一行被裁掉
+            frame.size = NSSize(width: width, height: ceil(cell!.cellSize(forBounds: NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)).height))
         } else {
             usesSingleLineMode = true
             sizeToFit()
