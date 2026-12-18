@@ -18,7 +18,8 @@ enum DiagnosticsReport {
         let snapshot = monitor.snapshot
         let notifications = await notificationStatus()
         let basics = basicsSection(snapshot: snapshot, notifications: notifications)
-        let readings = readingsSection(snapshot: snapshot)
+        // 面板关着时不采电源读数，这里另建读取器只读一次，不动采样器里网速、磁盘的基线
+        let readings = readingsSection(snapshot: snapshot, live: PeripheralReader().samplePower())
         let control = controlSection(fanController)
         let preferences = preferencesSection(presets: fanController.presets)
         return await Task.detached {
@@ -269,7 +270,7 @@ enum DiagnosticsReport {
     // MARK: - 当前读数
 
     @MainActor
-    static func readingsSection(snapshot: SystemSnapshot) -> String {
+    static func readingsSection(snapshot: SystemSnapshot, live: PowerUsage) -> String {
         let power = snapshot.power
         let drive = snapshot.driveHealth
         var lines: [String] = []
@@ -286,11 +287,11 @@ enum DiagnosticsReport {
                 lines.append("  \(label): \(reading.quality.rawValue), count=\(reading.count), mean=\(number(reading.value)), max=\(number(reading.maximum)), age=\(number(now - stamp.capturedAt, "s")), source=\(DecisionEvent.sourceLabel(reading.source)), sample=\(stamp.epoch)/\(stamp.sampleID)")
             }
         }
-        let percent = number(power.batteryPercent, "%", digits: 0)
+        let percent = number(live.batteryPercent, "%", digits: 0)
         let batteryTemperature = number(power.batteryTemperatureCelsius, " C")
-        lines.append("Battery: \(percent), temperature \(batteryTemperature), charging=\(power.isCharging), external power=\(power.isExternalPowerConnected)")
-        lines.append("System load: \(number(power.systemLoadWatts, " W")) (source: \(DecisionEvent.sourceLabel(power.systemLoadSource)))")
-        lines.append("Adapter input: \(number(power.adapterInputWatts, " W"))")
+        lines.append("Battery: \(percent), temperature \(batteryTemperature), charging=\(live.isCharging), external power=\(live.isExternalPowerConnected)")
+        lines.append("System load: \(number(live.systemLoadWatts, " W")) (source: \(DecisionEvent.sourceLabel(live.systemLoadSource)))")
+        lines.append("Adapter input: \(number(live.adapterInputWatts, " W"))")
         lines.append("Reported fan count (FNum): \(power.reportedFanCount)")
         lines.append("Fans read: \(power.fans.count)")
         lines.append("Ftst set: \(text(power.fanForceTestSet))")
@@ -542,7 +543,7 @@ enum DiagnosticsReport {
             "Confirmed RPMs: \(controller.phase == .controlled ? confirmed.joined(separator: ",") : unavailable)",
             "Manual percent: \(number(controller.manualPercent, "%", digits: 0)), synced: \(controller.syncManualFans)",
             "Launch behavior: \(controller.launchBehavior.rawValue)",
-            "Has error: \(controller.lastError != nil)"
+            "Error: \(controller.lastError == nil ? "none" : controller.errorKind.map(\.rawValue) ?? unavailable)"
         ])
     }
 
@@ -689,6 +690,17 @@ enum DiagnosticsReport {
         return "Crash report (other location)"
     }
 
+    /// .ips 的时间带着用户所在时区（如「2026-12-16 03:21:45.00 -0800」），报告会公开，换成 UTC。
+    private nonisolated static func crashTime(_ raw: String?) -> String {
+        guard let raw, let match = raw.wholeMatch(of: #/(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(?:\.\d+)? ([+-]\d{4})/#)
+        else { return unavailable }
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd HH:mm:ss Z"
+        guard let date = parser.date(from: "\(match.1) \(match.2)") else { return unavailable }
+        return ISO8601DateFormatter().string(from: date)
+    }
+
     /// 解析一份 .ips（第一行头部 JSON，其余是正文 JSON），只摘要关键字段。
     nonisolated static func crashSummary(path: String, data: Data) -> [String] {
         guard let newline = data.firstIndex(of: UInt8(ascii: "\n")),
@@ -697,7 +709,7 @@ enum DiagnosticsReport {
         else { return ["\(crashLocation(path)): not a readable .ips file"] }
 
         var lines = [crashLocation(path)]
-        lines.append("  Time: \(checked(header["timestamp"] as? String, #"[0-9+.: -]{10,40}"#))")
+        lines.append("  Time: \(crashTime(header["timestamp"] as? String))")
         let process = header["app_name"] as? String
         let name = process == "Fanito" || process == FanitoService.helperBundleID ? process : nil
         lines.append("  Process: \(name ?? unavailable) \(checked(header["app_version"] as? String, #"[0-9.]{1,40}"#))")

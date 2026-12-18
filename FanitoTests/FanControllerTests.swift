@@ -320,6 +320,8 @@ final class FanControllerTests: XCTestCase {
         controller.installService()
         XCTAssertEqual(controller.serviceState, .notInstalled)
         XCTAssertNotNil(controller.lastError)
+        // 反馈日志按类别写错误，安装失败不能落成「类别未知」
+        XCTAssertEqual(controller.errorKind, .install)
         XCTAssertFalse(service.openedSettings)
 
         service.registrationError = nil

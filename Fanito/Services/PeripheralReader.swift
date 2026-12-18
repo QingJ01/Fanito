@@ -384,7 +384,7 @@ nonisolated final class PeripheralReader {
         }
     }
 
-    private func samplePower() -> PowerUsage {
+    func samplePower() -> PowerUsage {
         var power = sampleBatteryTelemetry()
         // 功率优先读 SMC，每秒更新。电池服务平时 60 秒才刷新，拔电那次还会报过渡期的错值
         // （实测电池 +8.8 W、整机 -8.8 W），一直挂到下次刷新。SMC 键读不到再用电池服务的。

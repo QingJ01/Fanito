@@ -76,6 +76,7 @@ final class FanController: ObservableObject {
             // 已经注册过会抛错，但状态是好的，不算失败
             if registration != .enabled && registration != .requiresApproval {
                 lastError = Self.describe(error, FanitoLocalization.string("Couldn't install the fan control service:"))
+                errorKind = .install
             }
         }
         if serviceManager.refresh() == .requiresApproval { serviceManager.openSettings() }
@@ -579,7 +580,7 @@ final class FanController: ObservableObject {
     /// 放弃接管的原因；要等确认交还后才对用户说「已交还」。
     private var pendingHandBackReason: String?
     /// 当前提示的来源，成功时只撤掉对应的那类提示。
-    private var errorKind: ErrorKind?
+    private(set) var errorKind: ErrorKind?
     /// 用户刚关掉的提示；同一条不再弹出，换了原因或成功后清掉。
     private var dismissedError: String?
 
@@ -834,11 +835,13 @@ final class FanController: ObservableObject {
     }
 
     /// 提示的来源。
-    private enum ErrorKind {
+    enum ErrorKind: String {
         case write
         case handBack
         case service
         case lockout
+        /// 只给诊断日志分类用，没有逻辑按它分支
+        case install
     }
 
     /// 唤醒后等这么久再重新下发：SMC 刚醒来时回答很慢。

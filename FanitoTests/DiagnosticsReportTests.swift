@@ -129,7 +129,7 @@ final class DiagnosticsReportTests: XCTestCase {
         snapshot.power.gpuTemperatureSource = "HID MTR"
         snapshot.power.fans = [FanUsage(index: 1, name: "PrivateClient", revolutionsPerMinute: 2048)]
         snapshot.power.temperatureSensors = [TemperatureSensor(name: "PrivateClient", valueCelsius: 62)]
-        let report = DiagnosticsReport.readingsSection(snapshot: snapshot)
+        let report = DiagnosticsReport.readingsSection(snapshot: snapshot, live: snapshot.power)
         XCTAssertFalse(report.contains("PrivateClient"))
         XCTAssertTrue(report.contains("2048 rpm"))
         XCTAssertTrue(report.contains("HID MTR"))
@@ -278,7 +278,9 @@ final class DiagnosticsReportTests: XCTestCase {
     func testCrashSummaryKeepsKeyFieldsAndLimitsFrames() {
         let lines = DiagnosticsReport.crashSummary(path: "/tmp/Fanito.ips", data: fakeCrash(frameCount: 30))
         XCTAssertEqual(lines[0], "Crash report (other location)")
-        XCTAssertTrue(lines.contains("  Time: 2026-12-16 03:21:45.00 -0800"))
+        // 报告会公开贴进 Issue，崩溃时间换成 UTC，不带用户所在时区
+        XCTAssertTrue(lines.contains("  Time: 2026-12-16T11:21:45Z"))
+        XCTAssertFalse(lines.joined().contains("-0800"))
         XCTAssertTrue(lines.contains("  Exception: EXC_BAD_ACCESS"))
         XCTAssertTrue(lines.contains("  Signal: SIGSEGV"))
         XCTAssertTrue(lines.contains("  Termination: SIGNAL"))
