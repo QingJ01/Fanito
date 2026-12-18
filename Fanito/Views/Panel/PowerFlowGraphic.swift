@@ -43,8 +43,7 @@ final class PowerFlowGraphic: NSView {
         // 画布比视图上下各高出 overflow，居中摆放，黑洞的光晕伸出区块时不被切出硬边
         layerContentsPlacement = .center
         clipsToBounds = false
-        plug.image = NSImage(systemSymbolName: "powerplug.fill", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 10, weight: .medium))
+        plug.image = Self.plugImage
         addSubview(plug)
         labels.forEach(addSubview)
         // 光线表要积分上千条光线，先在后台算好，打开面板时不卡
@@ -76,7 +75,7 @@ final class PowerFlowGraphic: NSView {
         let charging = state.charging
         let draining = state.draining
         let values = [
-            hasBattery ? (plugged ? Self.watts(power.adapterInputWatts) : "—") : "",
+            hasBattery && plugged ? Self.watts(power.adapterInputWatts) : "",
             Self.watts(power.systemLoadWatts), (charging ? "+" : "") + Self.watts(abs(battery))
         ]
         // 区块坐标：插头和电池的读数在两侧，整机功耗在黑洞正下方
@@ -91,6 +90,7 @@ final class PowerFlowGraphic: NSView {
                                              y: centers[i].y - Self.frameInBlock.minY - labels[i].frame.height / 2))
         }
         labels[2].isHidden = !hasBattery
+        plug.image = plugged ? Self.plugImage : Self.unpluggedImage
         plug.contentTintColor = hovered == 0 ? FanitoPalette.foreground :
             plugged ? FanitoPalette.foregroundSecondary : FanitoPalette.foregroundQuaternary
         let size = plug.image?.size ?? .zero
@@ -559,6 +559,29 @@ final class PowerFlowGraphic: NSView {
         ctx.setBlendMode(blend)
         ctx.drawRadialGradient(gradient, startCenter: point, startRadius: 0, endCenter: point, endRadius: radius, options: [])
         ctx.restoreGState()
+    }
+
+    private static let plugImage = NSImage(systemSymbolName: "powerplug.fill", accessibilityDescription: nil)?
+        .withSymbolConfiguration(.init(pointSize: 10, weight: .medium))
+
+    /// 系统没有划掉的插头，照 SF Symbols 的斜杠画：45° 居中，先抠出缝隙再画线。
+    private static let unpluggedImage: NSImage? = plugImage.map { base in
+        let image = NSImage(size: base.size, flipped: false) { rect in
+            base.draw(in: rect)
+            guard let ctx = NSGraphicsContext.current?.cgContext else { return true }
+            let half = rect.height / 2 - 0.8
+            ctx.setLineCap(.round)
+            for (width, mode) in [(3.0, CGBlendMode.clear), (1.2, .normal)] {
+                ctx.setBlendMode(mode)
+                ctx.setLineWidth(width)
+                ctx.move(to: CGPoint(x: rect.midX - half, y: rect.midY + half))
+                ctx.addLine(to: CGPoint(x: rect.midX + half, y: rect.midY - half))
+                ctx.strokePath()
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 
     private static func watts(_ value: Double?) -> String {
