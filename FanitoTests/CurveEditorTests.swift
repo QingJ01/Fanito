@@ -322,6 +322,21 @@ final class CurveEditorTests: XCTestCase {
         XCTAssertEqual(drawn.count, points.count)
     }
 
+    /// 两个控制点只隔 1°C 时都在悬停范围里，停在右边那个点上，气泡要指着它，不能指着左边那个。
+    func testHoverReadingFollowsTheNearestOfTwoCloseControlPoints() throws {
+        let controller = page.fanController
+        var curve = try XCTUnwrap(controller.curve(for: .fallback))
+        curve.points[1].celsius = curve.points[0].celsius + 1
+        curve.points[1].percent = curve.points[0].percent + 1
+        controller.updateCurve(curve, for: .fallback)
+        page.refresh()
+        let canvas = try XCTUnwrap(descendants(FanCurveCanvas.self, in: page).first)
+        let hovered = try XCTUnwrap(canvas.location(of: curve.points[1].id))
+        canvas.mouseMoved(with: try mouse(.mouseMoved, at: canvas.convert(hovered, to: nil)))
+        let readout = try XCTUnwrap(descendants(CurveReadout.self, in: canvas).first)
+        XCTAssertEqual(readout.bubble?.anchor, hovered)
+    }
+
     /// 这一步因为转速范围读不全没写进硬件：「现在」显示硬件确认过的转速，不把没下发的目标当成实际值。
     func testLiveReadingShowsConfirmedOutputWhenAWriteIsSkipped() async throws {
         var now = ProcessInfo.processInfo.systemUptime

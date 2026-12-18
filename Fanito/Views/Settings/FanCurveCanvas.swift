@@ -365,11 +365,13 @@ final class FanCurveCanvas: NSView {
            overlay.hitTest(convert(location, to: container)) != nil {
             return nil
         }
-        // 停在控制点上时读数对准这个点；选中的点旁边已经有编辑框，不再出气泡
-        if let near = points.first(where: {
-            let center = position($0.celsius, $0.percent)
-            return hypot(center.x - location.x, center.y - location.y) < 16
-        }) {
+        // 停在控制点上时读数对准这个点；选中的点旁边已经有编辑框，不再出气泡。
+        // 相邻点最少只隔 1°C，可能同时在范围里，取最近的那个
+        func distance(_ point: FanCurvePoint) -> CGFloat {
+            let center = position(point.celsius, point.percent)
+            return hypot(center.x - location.x, center.y - location.y)
+        }
+        if let near = points.min(by: { distance($0) < distance($1) }), distance(near) < 16 {
             return near.id == selectedID ? nil : .reading(celsius: near.celsius)
         }
         let celsius = min(max((minC + (location.x - plot.minX) / plot.width * (maxC - minC)).rounded(), minC), maxC)
@@ -591,7 +593,7 @@ private final class CurveHandle: NSView {
 }
 
 /// 读数气泡单独一层，盖在手柄上面，不拦鼠标。
-private final class CurveReadout: NSView {
+final class CurveReadout: NSView {
     struct Bubble: Equatable {
         var title: String
         var detail: String?
