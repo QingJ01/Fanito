@@ -282,7 +282,7 @@ final class FanCurveCanvas: NSView {
         }
 
         if let dragging, newPoint != nil {
-            CurveHandle.drawDot(at: position(dragging.celsius, dragging.percent), selected: true, hovering: false)
+            CurveHandle.drawDot(at: position(dragging.celsius, dragging.percent), selected: true, lift: 0)
         }
 
         switch hover {
@@ -365,9 +365,12 @@ final class FanCurveCanvas: NSView {
            overlay.hitTest(convert(location, to: container)) != nil {
             return nil
         }
-        // 手柄自己有悬停效果，靠近手柄时不出加点和读数
-        guard !handles.values.contains(where: { hypot($0.frame.midX - location.x, $0.frame.midY - location.y) < 16 }) else {
-            return nil
+        // 停在控制点上时读数对准这个点；选中的点旁边已经有编辑框，不再出气泡
+        if let near = points.first(where: {
+            let center = position($0.celsius, $0.percent)
+            return hypot(center.x - location.x, center.y - location.y) < 16
+        }) {
+            return near.id == selectedID ? nil : .reading(celsius: near.celsius)
         }
         let celsius = min(max((minC + (location.x - plot.minX) / plot.width * (maxC - minC)).rounded(), minC), maxC)
         let percent = TemperatureFanCurve(points: points).percent(at: celsius)
@@ -486,7 +489,14 @@ final class FanCurveCanvas: NSView {
 private final class CurveHandle: NSView {
     let id: UUID
     private var canvas: FanCurveCanvas? { superview as? FanCurveCanvas }
-    private var hovering = false
+    /// 悬停放大的进度（0 到 1）。动画时逐帧重画，放大过程中圆点边缘一直清晰
+    @objc private dynamic var lift: CGFloat = 0 {
+        didSet { needsDisplay = true }
+    }
+
+    override class func defaultAnimation(forKey key: NSAnimatablePropertyKey) -> Any? {
+        key == "lift" ? CABasicAnimation() : super.defaultAnimation(forKey: key)
+    }
 
     init(id: UUID) {
         self.id = id
@@ -530,8 +540,22 @@ private final class CurveHandle: NSView {
     }
 
     override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
-    override func mouseEntered(with event: NSEvent) { hovering = true; needsDisplay = true }
-    override func mouseExited(with event: NSEvent) { hovering = false; needsDisplay = true }
+    override func mouseEntered(with event: NSEvent) { setLifted(true) }
+    override func mouseExited(with event: NSEvent) { setLifted(false) }
+
+    /// 悬停时圆点放大一圈，一眼看出已经对准；「减少动态效果」下直接切换
+    private func setLifted(_ lifted: Bool) {
+        let target: CGFloat = lifted ? 1 : 0
+        guard window?.isVisible == true, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            lift = target
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.15
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            animator().lift = target
+        }
+    }
     override func mouseDown(with event: NSEvent) {
         guard let canvas else { return }
         canvas.beginDrag(id, at: canvas.convert(event.locationInWindow, from: nil))
@@ -540,11 +564,11 @@ private final class CurveHandle: NSView {
     override func mouseUp(with event: NSEvent) { canvas?.drag(event, finished: true) }
 
     override func draw(_ dirtyRect: NSRect) {
-        Self.drawDot(at: CGPoint(x: bounds.midX, y: bounds.midY), selected: isAccessibilitySelected(), hovering: hovering)
+        Self.drawDot(at: CGPoint(x: bounds.midX, y: bounds.midY), selected: isAccessibilitySelected(), lift: lift)
     }
 
     /// 控制点的样子；正在加的点还没有手柄，画布也用它来画。
-    static func drawDot(at center: CGPoint, selected: Bool, hovering: Bool) {
+    static func drawDot(at center: CGPoint, selected: Bool, lift: CGFloat) {
         let theme = FanitoSettingsTheme.self
         func circle(_ radius: CGFloat) -> NSBezierPath {
             NSBezierPath(ovalIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
@@ -557,7 +581,7 @@ private final class CurveHandle: NSView {
             theme.accent.setStroke()
             ring.stroke()
         }
-        let dot = circle(hovering ? 6.5 : 5.5)
+        let dot = circle(5.5 + 1.5 * lift)
         theme.primaryText.setFill()
         dot.fill()
         dot.lineWidth = 2
