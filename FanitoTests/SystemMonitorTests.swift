@@ -411,6 +411,34 @@ final class SystemMonitorTests: XCTestCase {
         check(.network, 12_300_000, 856_000, "Download", "Upload")
     }
 
+    func testMenuWidthStaysTheSameWhenDigitCountChanges() async throws {
+        // 7% 和 12%、9 W 和 48 W、95°F 和 113°F 来回切时，整条变宽会挤动左边的菜单栏图标。
+        var short = sample(0, cpu: 35)
+        short.cpu.total = 7
+        short.power.systemLoadWatts = 9
+        var long = sample(1, cpu: 45)
+        long.cpu.total = 12
+        long.power.systemLoadWatts = 48
+        var missing = sample(2, cpu: nil)
+        missing.cpu.isAvailable = false
+        start(ScriptedSampler([short, long, missing]))
+
+        var widths: [CGFloat] = []
+        for (snapshot, values) in [(short, ["7%", "9 W", "95°F"]), (long, ["12%", "48 W", "113°F"]), (missing, ["—", "—", "—"])] {
+            try await waitUntil { self.monitor.snapshot.date == snapshot.date }
+            let items = [
+                MenuBarStrip.Item(.cpu, style: .value, fanValue: .fastest, monitor: monitor, language: .english),
+                MenuBarStrip.Item(.power, style: .iconValue, fanValue: .fastest, monitor: monitor, language: .english),
+                MenuBarStrip.Item(.temperature, style: .iconValue, fanValue: .fastest, monitor: monitor,
+                                  language: .english, temperatureUnit: .fahrenheit),
+            ]
+            XCTAssertEqual(items.map(\.value), values)
+            widths.append(try XCTUnwrap(MenuBarStrip(items: items, playsFan: false).image?.size.width))
+            monitor.refresh()
+        }
+        XCTAssertEqual(Set(widths).count, 1, "位数变化时整条宽度变了：\(widths)")
+    }
+
     func testStackedNetworkStyleRestoresAndReadsUploadFirst() async throws {
         var snapshot = sample(0, cpu: 42)
         snapshot.network = NetworkUsage(downloadBytesPerSecond: 2_000_000, uploadBytesPerSecond: 91_000, isAvailable: true)

@@ -95,6 +95,8 @@ final class MenuBarStrip: NSImageView {
         let graphic: Graphic?
         let text: String
         var networkRate: Double?
+        /// 按这串读数的宽度留位，位数变化时不挤动相邻图标。
+        var reserve: String?
     }
 
     struct Item: Equatable {
@@ -149,7 +151,7 @@ final class MenuBarStrip: NSImageView {
 
         func hasSameImage(as other: Item?) -> Bool {
             guard let other, fontFamily == other.fontFamily, metric == other.metric, stacked == other.stacked else { return false }
-            return parts.elementsEqual(other.parts) { $0.graphic == $1.graphic && $0.text == $1.text }
+            return parts.elementsEqual(other.parts) { $0.graphic == $1.graphic && $0.text == $1.text && $0.reserve == $1.reserve }
         }
 
         private static func readings(
@@ -159,9 +161,14 @@ final class MenuBarStrip: NSImageView {
             let useFan = metric == .fanSpeed || (metric == .temperature && settings?.enabled.contains(.fanSpeed) != true)
             var graphic: Graphic? = style == .iconValue ? (useFan ? .fan : .symbol(metric.symbol)) : nil
             var text = "—"
+            var reserve: String?
             switch metric {
             case .fanSpeed, .power, .temperature:
                 if style == .graphValue { graphic = .graph(history()) }
+                // 转速不留位：风扇停转时显示 0，按四位留会空出一大截。
+                if metric == .power { reserve = "00 W" }
+                // 用 50°C 排出样板，华氏常见的三位数自然多留一位。
+                if metric == .temperature { reserve = PanelFormat.degrees(50, unit: temperatureUnit, showUnit: true) }
                 if metric == .fanSpeed, let rpm {
                     text = PanelFormat.rpm(rpm) + (style == .value ? " rpm" : "")
                 } else if metric == .power, let watts = snapshot.power.systemLoadWatts {
@@ -171,6 +178,7 @@ final class MenuBarStrip: NSImageView {
                     text = PanelFormat.degrees(degrees, unit: temperatureUnit, showUnit: true)
                 }
             case .cpu, .gpu:
+                reserve = "00%"
                 let cpu = snapshot.cpu
                 let cpuPercent = snapshot.didSampleCPU && cpu.isAvailable ? cpu.total : nil
                 let percent = metric == .cpu ? cpuPercent : snapshot.gpu.utilizationPercent
@@ -189,6 +197,7 @@ final class MenuBarStrip: NSImageView {
                 let used = ram ? Int64(clamping: memory.usedBytes) : volume?.usedBytes ?? 0
                 let fraction = Double(used) / Double(total)
                 let mode = ram ? settings?.memory ?? .used : settings?.storage ?? .available
+                if mode == .percent { reserve = "00%" }
                 text = mode == .percent ? PanelFormat.percent(fraction * 100)
                     : PanelFormat.capacity(mode == .available ? total - used : used, style: ram ? .memory : .file)
                 if style == .graphValue { graphic = ram ? .memory(fraction) : .ring(fraction) }
@@ -213,10 +222,12 @@ final class MenuBarStrip: NSImageView {
                                networkRate: net.isAvailable ? net.uploadBytesPerSecond : nil)
                         : Part(graphic: .transfer(.write), text: rate(disk.writeBytesPerSecond, disk.hasWriteRate)))
                 }
+                // 速率按两位数留位，KB/s 与 MB/s 切换时不挤动相邻图标；双层网速另有预留。
+                for i in rates.indices { rates[i].reserve = "00 KB/s" }
                 if style == .stacked { rates.reverse() } // 上行在上，读屏顺序与界面一致。
                 return rates
             }
-            return [Part(graphic: graphic, text: text)]
+            return [Part(graphic: graphic, text: text, reserve: reserve)]
         }
 
         private static let graphPointCount = 18
@@ -351,7 +362,6 @@ private struct MenuBarLayout {
             }
             return string
         }
-        let rateMinimum = ceil(reading("00 KB/s").size().width)
         for (index, item) in items.enumerated() {
             if index > 0 { size.width += 10 }
             let start = size.width
@@ -360,7 +370,7 @@ private struct MenuBarLayout {
                 ranges.append(start..<size.width)
                 continue
             }
-            // 速率按每个读数两位数预留，余量补在整项末尾，读写之间不留空，更长的读数再撑开。
+            // 按各读数的样板预留，余量补在整项末尾，数字紧跟图标、读写之间不留空，更长的读数再撑开。
             var slack: CGFloat = 0
             for (i, part) in item.parts.enumerated() {
                 if i > 0 { size.width += 6 }
@@ -386,7 +396,7 @@ private struct MenuBarLayout {
                 let origin = NSPoint(x: size.width, y: floor((size.height - measured.height) / 2))
                 let textWidth = ceil(measured.width)
                 size.width += textWidth
-                if item.metric == .network || item.metric == .disk { slack += rateMinimum - textWidth }
+                if let reserve = part.reserve { slack += ceil(reading(reserve).size().width) - textWidth }
                 runs.append(Run(graphic: part.graphic, rect: rect, string: string, origin: origin))
             }
             size.width += max(0, slack)
