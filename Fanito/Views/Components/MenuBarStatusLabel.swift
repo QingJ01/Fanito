@@ -182,12 +182,9 @@ final class MenuBarStrip: NSImageView {
                 let cpu = snapshot.cpu
                 let cpuPercent = snapshot.didSampleCPU && cpu.isAvailable ? cpu.total : nil
                 let percent = metric == .cpu ? cpuPercent : snapshot.gpu.utilizationPercent
-                if let percent {
-                    text = PanelFormat.percent(percent)
-                    if style == .graphValue {
-                        graphic = .bars(metric == .cpu ? cpu.perCore : history())
-                    }
-                }
+                if let percent { text = PanelFormat.percent(percent) }
+                // 读不到时也留着图位，和温度、功耗的小图一样；CPU 这时没有每核数据，只留空位。
+                if style == .graphValue { graphic = .bars(metric == .cpu ? cpu.perCore : history()) }
             case .memory, .storage:
                 let memory = snapshot.memory
                 let volume = snapshot.volumes.first { $0.mountPath == "/" }

@@ -413,21 +413,26 @@ final class SystemMonitorTests: XCTestCase {
 
     func testMenuWidthStaysTheSameWhenDigitCountChanges() async throws {
         // 7% 和 12%、9 W 和 48 W、95°F 和 113°F 来回切时，整条变宽会挤动左边的菜单栏图标。
+        // 读不到时柱状图曾整块不画，整条窄 26pt。
         var short = sample(0, cpu: 35)
         short.cpu.total = 7
+        short.gpu.utilizationPercent = 3
         short.power.systemLoadWatts = 9
         var long = sample(1, cpu: 45)
         long.cpu.total = 12
+        long.gpu.utilizationPercent = 48
         long.power.systemLoadWatts = 48
         var missing = sample(2, cpu: nil)
         missing.cpu.isAvailable = false
         start(ScriptedSampler([short, long, missing]))
 
         var widths: [CGFloat] = []
-        for (snapshot, values) in [(short, ["7%", "9 W", "95°F"]), (long, ["12%", "48 W", "113°F"]), (missing, ["—", "—", "—"])] {
+        for (snapshot, values) in [(short, ["7%", "3%", "9 W", "95°F"]), (long, ["12%", "48%", "48 W", "113°F"]),
+                                   (missing, ["—", "—", "—", "—"])] {
             try await waitUntil { self.monitor.snapshot.date == snapshot.date }
             let items = [
-                MenuBarStrip.Item(.cpu, style: .value, fanValue: .fastest, monitor: monitor, language: .english),
+                MenuBarStrip.Item(.cpu, style: .graphValue, fanValue: .fastest, monitor: monitor, language: .english),
+                MenuBarStrip.Item(.gpu, style: .graphValue, fanValue: .fastest, monitor: monitor, language: .english),
                 MenuBarStrip.Item(.power, style: .iconValue, fanValue: .fastest, monitor: monitor, language: .english),
                 MenuBarStrip.Item(.temperature, style: .iconValue, fanValue: .fastest, monitor: monitor,
                                   language: .english, temperatureUnit: .fahrenheit),
