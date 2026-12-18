@@ -84,9 +84,9 @@ final class AboutSettings: SettingsPage {
         var rows: [(NSView, CGFloat)] = [
             (icon, 16),
             (SettingsLabel("Fanito", size: 20, weight: .semibold), 16),
-            (SettingsLabel(FanitoLocalization.string("Your Mac’s fans, on your terms."), color: secondary), 4),
-            // 版本行比文字高 4pt（链接的悬停底色），离口号看上去仍是 12pt
-            (versionRow, 10),
+            // 标题到口号、口号到版本行，看上去都是 12pt；版本行比文字高 4pt（链接的悬停底色），所以间距给小
+            (SettingsLabel(FanitoLocalization.string("Your Mac’s fans, on your terms."), color: secondary), 6),
+            (versionRow, 7),
             (buttons, 24)
         ]
         if let message = updates.configurationError.map({ FanitoLocalization.string($0) }) {
