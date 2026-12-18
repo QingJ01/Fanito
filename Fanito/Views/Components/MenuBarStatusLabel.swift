@@ -88,7 +88,8 @@ final class MenuBarStrip: NSImageView {
     }
 
     enum Graphic: Equatable {
-        case fan, symbol(String), transfer(Transfer), graph([Double]), bars([Double]), ring(Double), memory(Double)
+        /// 圆环和内存条的占用为 nil 时是读不到，只留图位不画
+        case fan, symbol(String), transfer(Transfer), graph([Double]), bars([Double]), ring(Double?), memory(Double?)
     }
 
     struct Part: Equatable {
@@ -190,13 +191,15 @@ final class MenuBarStrip: NSImageView {
                 let volume = snapshot.volumes.first { $0.mountPath == "/" }
                 let ram = metric == .memory
                 let total = ram ? Int64(clamping: memory.totalBytes) : volume?.totalBytes ?? 0
-                guard total > 0 else { break }
                 let used = ram ? Int64(clamping: memory.usedBytes) : volume?.usedBytes ?? 0
-                let fraction = Double(used) / Double(total)
                 let mode = ram ? settings?.memory ?? .used : settings?.storage ?? .available
                 if mode == .percent { reserve = "00%" }
-                text = mode == .percent ? PanelFormat.percent(fraction * 100)
-                    : PanelFormat.capacity(mode == .available ? total - used : used, style: ram ? .memory : .file)
+                // 读不到时也留着图位和留位，只是不画占用，不能画成 0% 冒充读数
+                let fraction = total > 0 ? Double(used) / Double(total) : nil
+                if let fraction {
+                    text = mode == .percent ? PanelFormat.percent(fraction * 100)
+                        : PanelFormat.capacity(mode == .available ? total - used : used, style: ram ? .memory : .file)
+                }
                 if style == .graphValue { graphic = ram ? .memory(fraction) : .ring(fraction) }
             case .network, .disk:
                 let net = snapshot.network
@@ -466,7 +469,7 @@ private struct MenuBarLayout {
                         icon.draw(in: NSRect(x: rect.midX - w / 2, y: rect.midY - h / 2, width: w, height: h))
                     }
                 case let .graph(points): Self.drawGraph(points, in: rect.insetBy(dx: 0, dy: 2))
-                case let .ring(used):
+                case let .ring(used?):
                     let circle = NSBezierPath(ovalIn: rect.insetBy(dx: 2, dy: 2))
                     circle.lineWidth = 2.5
                     NSColor.black.withAlphaComponent(0.22).setStroke()
@@ -477,7 +480,7 @@ private struct MenuBarLayout {
                     arc.lineWidth = 2.5
                     NSColor.black.setStroke()
                     arc.stroke()
-                case let .memory(used):
+                case let .memory(used?):
                     let track = rect.insetBy(dx: 0, dy: 4)
                     NSColor.black.withAlphaComponent(0.22).setFill()
                     NSBezierPath(roundedRect: track, xRadius: 3, yRadius: 3).fill()
@@ -492,7 +495,7 @@ private struct MenuBarLayout {
                                          height: max(1, point * 0.12))
                         NSBezierPath(roundedRect: bar, xRadius: 0.6, yRadius: 0.6).fill()
                     }
-                case nil: break
+                case .ring(nil), .memory(nil), nil: break
                 }
                 run.string.draw(at: run.origin)
             }

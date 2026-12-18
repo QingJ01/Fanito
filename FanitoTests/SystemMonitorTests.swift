@@ -444,6 +444,33 @@ final class SystemMonitorTests: XCTestCase {
         XCTAssertEqual(Set(widths).count, 1, "位数变化时整条宽度变了：\(widths)")
     }
 
+    func testMenuKeepsMemoryAndStorageSlotsWhenTheirReadingIsMissing() async throws {
+        // 根卷读超时、内存读不到时，百分比加小图的项曾整项塌成一个横杠，整条忽然变窄。
+        defaults.set(MenuBarCapacity.percent.rawValue, forKey: MenuBarValue.memory.capacityKey)
+        defaults.set(MenuBarCapacity.percent.rawValue, forKey: MenuBarValue.storage.capacityKey)
+        let settings = MenuBarPreferences(defaults)
+        var present = sample(0)
+        present.memory = MemoryUsage(totalBytes: 16_000, usedBytes: 8_000)
+        present.volumes = [VolumeUsage(mountPath: "/", format: "apfs", totalBytes: 1_000, availableBytes: 600)]
+        var missing = sample(1)
+        missing.memory = MemoryUsage(totalBytes: 0, usedBytes: 0)
+        missing.volumes = []
+        start(ScriptedSampler([present, missing]))
+
+        var widths: [CGFloat] = []
+        for (snapshot, values) in [(present, ["50%", "40%"]), (missing, ["—", "—"])] {
+            try await waitUntil { self.monitor.snapshot.date == snapshot.date }
+            let items = [MenuBarValue.memory, .storage].map {
+                MenuBarStrip.Item($0, style: .graphValue, fanValue: .fastest, monitor: monitor,
+                                  language: .english, settings: settings)
+            }
+            XCTAssertEqual(items.map(\.value), values)
+            widths.append(try XCTUnwrap(MenuBarStrip(items: items, playsFan: false).image?.size.width))
+            monitor.refresh()
+        }
+        XCTAssertEqual(Set(widths).count, 1, "读不到时整条宽度变了：\(widths)")
+    }
+
     func testStackedNetworkStyleRestoresAndReadsUploadFirst() async throws {
         var snapshot = sample(0, cpu: 42)
         snapshot.network = NetworkUsage(downloadBytesPerSecond: 2_000_000, uploadBytesPerSecond: 91_000, isAvailable: true)
