@@ -10,7 +10,7 @@
 <h1 align="center">Fanito</h1>
 
 <p align="center">
-  <strong>See when your Mac heats up and how its fans respond.</strong><br>
+  <strong>Your Mac’s fans, on your terms.</strong><br>
   Compare temperatures and fan speeds from the menu bar. On supported Macs, tune the fan curves yourself.
 </p>
 

@@ -10,7 +10,7 @@
 <h1 align="center">Fanito</h1>
 
 <p align="center">
-  <strong>风扇突然响了，看看刚才哪儿热了。</strong><br>
+  <strong>Mac 的风扇，听你的。</strong><br>
   点开 Mac 菜单栏，对照温度曲线和风扇转速。支持调速的机型还可以自定义风扇曲线。
 </p>
 
