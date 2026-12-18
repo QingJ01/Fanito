@@ -222,7 +222,7 @@ final class MenuBarStrip: NSImageView {
                                networkRate: net.isAvailable ? net.uploadBytesPerSecond : nil)
                         : Part(graphic: .transfer(.write), text: rate(disk.writeBytesPerSecond, disk.hasWriteRate)))
                 }
-                // 速率按两位数留位，KB/s 与 MB/s 切换时不挤动相邻图标；双层网速另有预留。
+                // 速率按两位数的 KB/s 留位，常见的低速读数不挤动相邻图标；三位数和 MB/s 更宽，照常撑开。双层网速另有预留。
                 for i in rates.indices { rates[i].reserve = "00 KB/s" }
                 if style == .stacked { rates.reverse() } // 上行在上，读屏顺序与界面一致。
                 return rates
